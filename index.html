@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surat Terbuka Spesial 🌙</title>
+    <style>
+        /* --- ANIMASI BACKGROUND BERUBAH-UBAH --- */
+        body {
+            margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #0f3e1b, #2e7d32, #1b5e20, #004d40);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            color: #fff; overflow-x: hidden; position: relative; min-height: 100vh;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .lantern { position: absolute; top: -10px; width: 60px; transform-origin: top center; animation: swing 3s infinite ease-in-out; z-index: 5; }
+        .lantern.left { left: 10%; animation-delay: 0s; }
+        .lantern.right { right: 10%; animation-delay: 1.5s; width: 50px; }
+        @keyframes swing {
+            0% { transform: rotate(8deg); }
+            50% { transform: rotate(-8deg); }
+            100% { transform: rotate(8deg); }
+        }
+
+        .screen { display: none; min-height: 100vh; padding: 20px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 10;}
+        .active { display: flex; }
+        
+        button {
+            padding: 12px 24px; font-size: 16px; font-weight: bold; margin: 10px; cursor: pointer;
+            background-color: #ffca28; color: #333; border: none; border-radius: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: 0.2s;
+        }
+        button:hover { background-color: #ffecb3; transform: scale(1.05); }
+        button:disabled { background-color: #ccc; cursor: not-allowed; transform: none; }
+        input { padding: 12px; font-size: 16px; width: 80%; max-width: 300px; margin-bottom: 15px; text-align: center; border-radius: 10px; border: none;}
+        
+        .cover-box { background: rgba(0,0,0,0.4); border: 2px solid #ffca28; padding: 30px; border-radius: 15px; text-align: center; backdrop-filter: blur(5px);}
+        
+        /* --- DIALOG BOX --- */
+        .dialogue-container { position: fixed; bottom: 20px; width: 90%; max-width: 500px; display: flex; flex-direction: column; z-index: 20;}
+        .dialogue-container.right-align { align-items: flex-end; right: 20px;}
+        .dialogue-container.left-align { align-items: flex-start; left: 20px;}
+        
+        .char-name-tag { background: #ffca28; color: #333; padding: 5px 15px; border-radius: 10px 10px 0 0; font-weight: bold; width: fit-content; margin-bottom: -2px; z-index: 2; position: relative; border: 2px solid white; border-bottom: none;}
+        .dialogue-bubble { background: rgba(255,255,255,0.95); color: #333; padding: 20px; border-radius: 15px; border: 3px solid #ffca28; box-shadow: 0 5px 15px rgba(0,0,0,0.5); font-size: 16px; line-height: 1.5; width: 100%; position: relative;}
+        
+        .character-img-box { position: absolute; bottom: 100px; width: 150px; height: 150px;}
+        .right-align .character-img-box { right: 0; }
+        .left-align .character-img-box { left: 0; }
+        .character-img-box img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.5));}
+
+        .quiz-container { background: rgba(255,255,255,0.95); color: #333; padding: 20px; border-radius: 15px; width: 90%; max-width: 500px; text-align: center;}
+        .option-btn { display: block; width: 100%; margin: 8px auto; background-color: #e8f5e9; border: 2px solid #2e7d32; border-radius: 10px; text-align: left; padding: 10px;}
+        
+        .leaderboard-box { background: rgba(255,255,255,0.95); color: #333; padding: 20px; border-radius: 15px; width: 90%; max-width: 500px; text-align: center; max-height: 90vh; overflow-y: auto;}
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;}
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #2e7d32; color: white; }
+        .gold { background-color: #fff176; font-weight: bold;}
+        
+        .review-box { margin-top: 20px; text-align: left; display: none; background: #f9f9f9; padding: 15px; border-radius: 10px; border: 1px solid #ccc;}
+        .review-item { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed #ccc;}
+        .salah { color: #d32f2f; font-weight: bold;}
+        .benar { color: #2e7d32; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Lantern_Ramadan.png" class="lantern left" alt="Lampion">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Lantern_Ramadan.png" class="lantern right" alt="Lampion">
+
+    <div id="screen-start" class="screen active">
+        <div class="cover-box">
+            <h1 style="color: #ffca28; margin-top:0;">Ada Pesan Rahasia... ✉️</h1>
+            <p>Dari kami berdua. Berani buka?</p>
+            <button onclick="changeScreen('screen-dialogue-pre')">Buka Pesan 🔓</button>
+        </div>
+    </div>
+
+    <div id="screen-dialogue-pre" class="screen">
+        <div id="dialogue-wrapper-pre" class="dialogue-container right-align">
+            <div class="character-img-box">
+                <img id="char-img-pre" src="" alt="Character">
+            </div>
+            <div class="char-name-tag" id="char-name-pre">Nama Karakter</div>
+            <div class="dialogue-bubble">
+                <p id="dialogue-text-pre" style="margin-top: 0;">Loading...</p>
+                <button onclick="nextDialogue('pre')" id="btn-next-pre" style="font-size: 14px; padding: 8px 15px; float: right;">Lanjut ➡️</button>
+                <div style="clear: both;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-register" class="screen">
+        <div class="cover-box">
+            <h2>Daftar Dulu Ya! 📝</h2>
+            <input type="text" id="playerName" placeholder="Masukkan Nama Asli Kamu">
+            <button onclick="startQuiz()">Mulai Kuis 🚀</button>
+        </div>
+    </div>
+
+    <div id="screen-quiz" class="screen">
+        <div class="quiz-container">
+            <h3 id="timer-display" style="color: #d32f2f; margin-top:0;">⏳ Waktu: 10s</h3>
+            <h2 id="question-text" style="font-size: 18px;">Pertanyaan...</h2>
+            <div id="options-container"></div>
+        </div>
+    </div>
+
+    <div id="screen-dialogue-post" class="screen">
+        <div id="dialogue-wrapper-post" class="dialogue-container right-align">
+            <div class="character-img-box">
+                <img id="char-img-post" src="" alt="Character">
+            </div>
+            <div class="char-name-tag" id="char-name-post">Nama Karakter</div>
+            <div class="dialogue-bubble">
+                <p id="dialogue-text-post" style="margin-top: 0;">Loading...</p>
+                <button onclick="nextDialogue('post')" id="btn-next-post" style="font-size: 14px; padding: 8px 15px; float: right;">Lanjut ➡️</button>
+                <div style="clear: both;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-leaderboard" class="screen">
+        <div class="leaderboard-box">
+            <h2>🏆 Papan Peringkat THR 🏆</h2>
+            
+            <div id="personal-stats" style="display: none; background: #e8f5e9; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                <p style="margin:5px 0; font-weight:bold; color: #2e7d32;" id="stat-skor">Skor Kamu: 0</p>
+                <button onclick="toggleReview()" style="font-size: 12px; padding: 5px 10px; margin: 0;">Cek Jawaban Salah/Benar 🔍</button>
+            </div>
+
+            <div id="review-box" class="review-box">
+                <h3 style="margin-top:0;">Hasil Pilihanmu:</h3>
+                <div id="review-content"></div>
+            </div>
+
+            <table>
+                <thead><tr><th>#</th><th>Nama</th><th>Skor</th></tr></thead>
+                <tbody id="leaderboard-body">
+                    <tr><td colspan="3">Memuat data...</td></tr>
+                </tbody>
+            </table>
+
+            <p onclick="adminReset()" style="font-size: 10px; color: #ccc; cursor: pointer; margin-top: 20px; opacity: 0.5;">
+                © 2026 Admin Panel
+            </p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // --- 1. CONFIG FIREBASE ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyCvAgbIxsaK8vrwtRNAsaVpCTloQAUUkEo",
+            authDomain: "idul-fitri-a43ae.firebaseapp.com",
+            databaseURL: "https://idul-fitri-a43ae-default-rtdb.asia-southeast1.firebasedatabase.app/",
+            projectId: "idul-fitri-a43ae",
+            storageBucket: "idul-fitri-a43ae.firebasestorage.app",
+            messagingSenderId: "266037138164",
+            appId: "1:266037138164:web:2f525227c51c2d388404a1",
+            measurementId: "G-JKCNY20BF2"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // --- 2. GAMBAR KARAKTER ---
+        const charImg = {
+            aku_normal: "https://cdn-icons-png.flaticon.com/512/4140/4140048.png",
+            aku_maaf: "https://cdn-icons-png.flaticon.com/512/4140/4140047.png",
+            teman_normal: "https://cdn-icons-png.flaticon.com/512/4140/4140051.png"
+        };
+
+        const preDialogues = [
+            { name: "Aku", img: charImg.aku_normal, align: "right", text: "Halo semuanya! Selamat datang di web buatanku ini. 😊" },
+            { name: "Temanku", img: charImg.teman_normal, align: "left", text: "Hai hai! Wah rame juga ya yang mampir buka linknya." },
+            { name: "Aku", img: charImg.aku_maaf, align: "right", text: "Minal Aidin Wal Faizin ya semua. Mohon maaf lahir dan batin kalau aku sering ada salah kata atau perbuatan." },
+            { name: "Temanku", img: charImg.teman_normal, align: "left", text: "Iya sama, aku juga minta maaf ya guys!" },
+            { name: "Aku", img: charImg.aku_normal, align: "right", text: "Btw, aku ada mini game seru loh buat kalian! Nanti yang masuk Top 10 dapat hadiah 10K via GoPay! 💸" },
+            { name: "Aku", img: charImg.aku_normal, align: "right", text: "Syaratnya simpel: Wajib pakai nama asli, main SEKALI aja, dan gak boleh curang! Siap?" }
+        ];
+
+        const postDialogues = [
+            { name: "Aku", img: charImg.aku_normal, align: "right", text: "Wah, gimana gamenya? Pasti ada yang kejebak kan? Hahaha. 😂" },
+            { name: "Temanku", img: charImg.teman_normal, align: "left", text: "Sekarang kita cek aja langsung siapa yang dapet THR nya!" },
+            { name: "Aku", img: charImg.aku_normal, align: "right", text: "Yuk, langsung kita cek peringkat dan hasil jawaban kamu di bawah ini!" }
+        ];
+
+        let playerName = "";
+        let score = 0;
+        let currentQuestionIndex = 0;
+        let questionTimer;
+        let timeLeft = 10;
+        let preDialogueIndex = 0;
+        let postDialogueIndex = 0;
+        let userAnswersData = [];
+
+        const questions = [
+            { q: "1. Makanan yang selalu ditanya 'kapan mateng' pas malam takbiran?", options: ["Ketupat", "Rendang", "Opor Ayam", "Kue Nastar"], answer: 0 },
+            { q: "2. Kue kering bentuknya bulan sabit ditaburi gula halus?", options: ["Kastengel", "Putri Salju", "Nastar", "Lidah Kucing"], answer: 1 },
+            { q: "3. Berapa rakaat shalat Idul Fitri?", options: ["1 Rakaat", "2 Rakaat", "3 Rakaat", "4 Rakaat"], answer: 1 },
+            { q: "4. Singkatan dari THR yang benar adalah?", options: ["Tunjangan Hari Raya", "Tamu Hari Raya", "Tabungan Hari Raya", "Tagihan Hari Raya"], answer: 0 },
+            { q: "5. Kalau ketupat dibungkus janur, lontong dibungkus?", options: ["Daun Jati", "Daun Kelapa", "Daun Pisang", "Plastik"], answer: 2 },
+            { q: "6. Tradisi bagi-bagi uang saat lebaran di Indonesia sering disebut?", options: ["Gaji ke-13", "Angpao / Salam Tempel", "Uang Kas", "Sumbangan"], answer: 1 },
+            { q: "7. Siapa yang paling sibuk masak di dapur pas H-1 Lebaran?", options: ["Ayah", "Tamu", "Ibu / Emak", "Kucing"], answer: 2 },
+            { q: "8. Setelah puasa Ramadhan, kita disunnahkan puasa 6 hari di bulan?", options: ["Rajab", "Syawal", "Muharram", "Dzulhijjah"], answer: 1 },
+            { q: "9. Kalimat yang paling sering diucapkan pas Silaturahmi?", options: ["Mana THR nya?", "Kapan Nikah?", "Mohon Maaf Lahir Batin", "Semua Benar"], answer: 3 },
+            { q: "10. Menurutmu, pembuat web game ini keren nggak?", options: ["Biasa aja", "Keren Banget!", "Lumayan", "Gak Tahu"], answer: 1 } 
+        ];
+
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(screenId);
+            if(target) target.classList.add('active');
+
+            if(screenId === 'screen-dialogue-pre') {
+                preDialogueIndex = 0;
+                renderDialogue('pre', 0);
+            }
+            if(screenId === 'screen-dialogue-post') {
+                postDialogueIndex = 0;
+                renderDialogue('post', 0);
+            }
+        }
+
+        function renderDialogue(type, index) {
+            let data = type === 'pre' ? preDialogues[index] : postDialogues[index];
+            let wrapper = document.getElementById(`dialogue-wrapper-${type}`);
+            let btn = document.getElementById(`btn-next-${type}`);
+            
+            wrapper.className = `dialogue-container ${data.align}-align`;
+            document.getElementById(`char-name-${type}`).innerText = data.name;
+            document.getElementById(`char-img-${type}`).src = data.img;
+            document.getElementById(`dialogue-text-${type}`).innerText = data.text;
+            
+            if (index === (type === 'pre' ? preDialogues.length - 1 : postDialogues.length - 1)) {
+                btn.innerText = type === 'pre' ? "Lanjut Daftar 📝" : "Lihat Hasil 🏆";
+            } else {
+                btn.innerText = "Lanjut ➡️";
+            }
+        }
+
+        function nextDialogue(type) {
+            if (type === 'pre') {
+                preDialogueIndex++;
+                if (preDialogueIndex < preDialogues.length) renderDialogue('pre', preDialogueIndex);
+                else changeScreen('screen-register');
+            } else {
+                postDialogueIndex++;
+                if (postDialogueIndex < postDialogues.length) renderDialogue('post', postDialogueIndex);
+                else showLeaderboard();
+            }
+        }
+
+        function startQuiz() {
+    playerName = document.getElementById("playerName").value.trim();
+    if (playerName.length < 3) return alert("Masukkan nama asli kamu!");
+
+    // 1. CEK LOCALSTORAGE (Apakah HP ini sudah pernah kirim skor?)
+    const sudahMain = localStorage.getItem("hasPlayedLebaranGame");
+
+    // 2. CEK DATABASE (Apakah nama ini sudah ada di peringkat?)
+    db.ref("leaderboard").orderByChild("name").equalTo(playerName).once("value", (snapshot) => {
+        
+        if (playerName === "AdminGanteng") {
+            // Admin bebas masuk berkali-kali
+            changeScreen('screen-quiz');
+            loadQuestion();
+        } 
+        else if (snapshot.exists()) {
+            // Jika nama sudah ada di database (meski pakai HP baru)
+            alert("Nama ini sudah ada di Leaderboard! Jangan pakai nama orang lain ya.");
+            showLeaderboard();
+        } 
+        else if (sudahMain) {
+            // Jika di HP ini sudah tercatat pernah main (meski ganti nama)
+            alert("Satu HP hanya boleh main satu kali!");
+            showLeaderboard();
+        } 
+        else {
+            // Jika lolos semua pengecekan
+            changeScreen('screen-quiz');
+            loadQuestion();
+        }
+    });
+}
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) return finishQuiz();
+            timeLeft = 10;
+            document.getElementById("timer-display").innerText = "⏳ Waktu: " + timeLeft + "s";
+            let qData = questions[currentQuestionIndex];
+            document.getElementById("question-text").innerText = qData.q;
+            let optionsHtml = "";
+            qData.options.forEach((opt, index) => {
+                optionsHtml += `<button class="option-btn" onclick="selectAnswer(${index}, this)">${opt}</button>`;
+            });
+            document.getElementById("options-container").innerHTML = optionsHtml;
+            questionTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById("timer-display").innerText = "⏳ Waktu: " + timeLeft + "s";
+                if (timeLeft <= 0) selectAnswer(-1, null);
+            }, 1000);
+        }
+
+        function selectAnswer(selectedIndex, buttonElement) {
+            clearInterval(questionTimer);
+            let qData = questions[currentQuestionIndex];
+            let correctIndex = qData.answer;
+            userAnswersData.push({
+                question: qData.q,
+                userAnswerText: selectedIndex === -1 ? "Waktu Habis" : qData.options[selectedIndex],
+                correctAnswerText: qData.options[correctIndex],
+                isCorrect: selectedIndex === correctIndex
+            });
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            if (selectedIndex === correctIndex) {
+                if(buttonElement) { buttonElement.style.background = '#4caf50'; buttonElement.style.color = 'white'; }
+                score += (100 + (timeLeft * 10));
+            } else if(buttonElement) {
+                buttonElement.style.background = '#f44336'; buttonElement.style.color = 'white';
+            }
+            setTimeout(() => { currentQuestionIndex++; loadQuestion(); }, 1200);
+        }
+
+        function finishQuiz() {
+            if (playerName !== "AdminGanteng") localStorage.setItem("hasPlayedLebaranGame", "true");
+            db.ref("leaderboard").push().set({
+                name: playerName, score: score, timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+            document.getElementById("stat-skor").innerText = `Skor Akhir Kamu: ${score}`;
+            generateReviewContent();
+            changeScreen('screen-dialogue-post'); // Pindah ke Dialog Post Game
+        }
+
+        function generateReviewContent() {
+    let html = "";
+    userAnswersData.forEach((ans, i) => {
+        let statusClass = ans.isCorrect ? "benar" : "salah";
+        let statusIcon = ans.isCorrect ? "✅" : "❌";
+        
+        html += `<div class="review-item">
+            <p style="margin:0 0 5px 0; font-weight:bold;">${ans.question}</p>
+            <p style="margin:0; font-size:14px;">Jawabanmu: <span class="${statusClass}">${ans.userAnswerText} ${statusIcon}</span></p>
+            ${!ans.isCorrect ? `<p style="margin:5px 0 0 0; font-size:14px;">Jawaban Benar: <span class="benar">${ans.correctAnswerText}</span></p>` : ''}
+        </div>`;
+    });
+    document.getElementById("review-content").innerHTML = html;
+}
+
+        function toggleReview() {
+            let box = document.getElementById("review-box");
+            box.style.display = box.style.display === "block" ? "none" : "block";
+        }
+// --- FUNGSI TAMPILKAN LEADERBOARD ---
+function showLeaderboard() {
+    changeScreen('screen-leaderboard');
+    
+    if (playerName !== "") {
+        document.getElementById("personal-stats").style.display = "block";
+    }
+    
+    db.ref("leaderboard").on("value", (snapshot) => {
+        const leaderboardBody = document.getElementById("leaderboard-body");
+        const tableHead = document.querySelector("#screen-leaderboard thead tr");
+        
+        // Cek apakah Admin Mode sedang aktif (dilihat dari kolom aksi yang sudah ada atau belum)
+        const isAdminMode = document.querySelector('.admin-only') && document.querySelector('.admin-only').style.display !== 'none';
+
+        // Update Header: Tambahkan kolom Aksi hanya jika belum ada
+        if (!tableHead.innerHTML.includes("Aksi")) {
+            tableHead.innerHTML += `<th class="admin-only" style="display:none;">Aksi</th>`;
+        }
+
+        if (!snapshot.exists()) {
+            leaderboardBody.innerHTML = "<tr><td colspan='4'>Belum ada data peringkat.</td></tr>";
+            return;
+        }
+        
+        let data = [];
+        snapshot.forEach(childSnapshot => {
+            data.push({ id: childSnapshot.key, ...childSnapshot.val() });
+        });
+
+        data.sort((a, b) => b.score - a.score);
+
+        let tableHtml = "";
+        data.forEach((player, index) => {
+            let rankClass = index === 0 ? "gold" : "";
+            
+            // Atur display tombol berdasarkan status admin mode saat ini
+            let displayStyle = isAdminMode ? "table-cell" : "none";
+
+            tableHtml += `<tr class="${rankClass}">
+                <td>${index + 1}</td>
+                <td>${player.name}</td>
+                <td>${player.score}</td>
+                <td class="admin-only" style="display:${displayStyle};">
+                    <button onclick="hapusSatuPemain('${player.id}', '${player.name}')" 
+                            style="padding:5px 10px; background:#d32f2f; color:white; font-size:10px; border-radius:5px; border:none; cursor:pointer;">
+                        Hapus
+                    </button>
+                </td>
+            </tr>`;
+        });
+        
+        leaderboardBody.innerHTML = tableHtml;
+    });
+}
+
+// --- TOMBOL RAHASIA UNTUK AKTIFKAN MODE ADMIN ---
+function adminReset() {
+    const pass = prompt("Masukkan Password Admin:");
+    
+    if (pass === "lebaran2026") {
+        alert("Mode Admin Aktif! Kolom hapus dimunculkan.");
+        
+        // Munculkan semua elemen ber-class admin-only
+        const adminElements = document.querySelectorAll('.admin-only');
+        adminElements.forEach(el => {
+            el.style.display = "table-cell"; 
+        });
+    } else {
+        alert("Password Salah!");
+    }
+}
+
+// --- FUNGSI HAPUS DATA PER NAMA ---
+function hapusSatuPemain(id, nama) {
+    if (confirm(`Hapus data ${nama} agar bisa main lagi?`)) {
+        db.ref("leaderboard").child(id).remove()
+        .then(() => {
+            alert("Berhasil! Nama " + nama + " telah dihapus.");
+        })
+        .catch((e) => alert("Gagal hapus: " + e.message));
+    }
+}
+    </script>
+</body>
+</html>
