@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Surat Terbuka Spesial 🌙</title>
     
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
@@ -101,7 +101,7 @@
             box-shadow: 0 15px 35px rgba(0,0,0,0.5); z-index: 5; position: relative; width: 90%; max-width: 450px;
         }
         
-        /* --- DIALOG & KARAKTER (DIPERBAIKI) --- */
+        /* --- DIALOG & KARAKTER (RESPONSIVE) --- */
         .dialogue-container { 
             position: fixed; top: 0; left: 0; width: 100%; height: 100vh; 
             pointer-events: none; z-index: 20; 
@@ -109,20 +109,20 @@
         }
         
         .character-img-box { 
-            position: absolute; bottom: 0; right: 5%;
-            width: 70vw; max-width: 350px;
+            position: absolute; bottom: 0; right: 10%;
+            width: 50vw; max-width: 350px;
             pointer-events: none; z-index: 21; display: flex; justify-content: center;
         }
         
         .character-img-box img { 
-            width: 100%; height: auto; max-height: 70vh; object-fit: contain; object-position: bottom;
+            width: 100%; height: auto; max-height: 75vh; object-fit: contain; object-position: bottom;
             filter: drop-shadow(-5px 5px 15px rgba(0,0,0,0.6));
             transition: transform 0.4s ease; transform-origin: bottom center;
         }
 
         .dialogue-wrapper-bottom {
             position: relative; width: 90%; max-width: 700px; 
-            margin-bottom: 30px; /* Jarak dari bawah layar */
+            margin-bottom: 40px; 
             pointer-events: auto; z-index: 25;
         }
         
@@ -146,7 +146,7 @@
             position: relative; z-index: 5;
         }
         .option-btn { 
-            display: block; width: 100%; margin: 12px auto; 
+            display: block; width: 100%; margin: 10px auto; 
             background-color: #ffffff; border: 2px solid #ddd; color: #333;
             border-radius: 12px; text-align: left; padding: 14px 18px; 
             transition: 0.2s; font-family: 'Poppins', sans-serif; font-weight: 500;
@@ -182,21 +182,70 @@
         .review-item { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed #ccc;}
         .salah { color: #d32f2f; font-weight: bold;}
         .benar { color: #2e7d32; font-weight: bold;}
+
+        /* ========================================= */
+        /* PENGATURAN KHUSUS HP (MODE PORTRAIT)      */
+        /* ========================================= */
+        @media (max-width: 768px) {
+            .gradient-text { font-size: 1.6rem; }
+            
+            /* Penyesuaian Karakter di HP biar gak nutupin dialog */
+            .character-img-box {
+                width: 80vw;
+                max-width: 300px;
+                right: 0; /* Rapat ke kanan di HP */
+                left: auto;
+            }
+            .character-img-box img {
+                max-height: 55vh; /* Jangan terlalu tinggi biar text box muat */
+            }
+
+            /* Penyesuaian Kotak Dialog di HP */
+            .dialogue-wrapper-bottom {
+                width: 95%;
+                margin-bottom: 20px;
+            }
+            .char-name-tag {
+                padding: 6px 18px;
+                font-size: 14px;
+                margin-left: 15px;
+            }
+            .dialogue-bubble {
+                padding: 15px 20px;
+                font-size: 14px; /* Teks lebih kecil biar enak dibaca di HP */
+            }
+            #btn-next-pre, #btn-next-post {
+                padding: 8px 20px;
+                font-size: 13px;
+            }
+
+            /* Penyesuaian Kuis & Komponen Lain di HP */
+            .cover-box, .quiz-container, .leaderboard-box {
+                width: 95%;
+                padding: 20px 15px;
+            }
+            .option-btn {
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            .countdown-text { font-size: 80px; }
+            th, td { padding: 8px; font-size: 13px; }
+        }
     </style>
 </head>
 <body>
 
     <audio id="audio-intro" loop>
-        <source src="lagu awal.mp3" type="audio/mpeg">
+        <source src="lagu_awal.mp3" type="audio/mpeg">
     </audio>
     <audio id="audio-countdown">
-        <source src="Countdown.mp3" type="audio/mpeg">
+        <source src="lagu_hitung_mundur.mp3" type="audio/mpeg">
     </audio>
     <audio id="audio-quiz" loop>
-        <source src="game sound.mp3" type="audio/mpeg">
+        <source src="lagu_saat_kuis.mp3" type="audio/mpeg">
     </audio>
     <audio id="audio-leaderboard" loop>
-        <source src="awarding.mp3" type="audio/mpeg">
+        <source src="lagu_leaderboard.mp3" type="audio/mpeg">
     </audio>
     <div class="glare-effect"></div>
     <div class="bg-pattern"></div>
@@ -321,27 +370,29 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        // Data Karakter
-        const charImg = { aku_normal: "aku-normal.png", aku_maaf: "aku-maaf.png" };
-        const defaultIcon = "https://cdn-icons-png.flaticon.com/512/4140/4140048.png";
+        // Data Karakter (HANYA PAKAI ASET LOKAL, TIDAK ADA LINK ONLINE)
+        const charImg = { 
+            aku_normal: "aku-normal.png", 
+            aku_maaf: "aku-maaf.png" 
+        };
 
         // Teks Dialog
         const preDialogues = [
-            { name: "Aku", img: charImg.aku_normal || defaultIcon, text: "Halo semuanya! Selamat datang di web buatanku ini. 😊" },
-            { name: "Aku", img: charImg.aku_maaf || defaultIcon, text: "Minal Aidin Wal Faizin ya. Mohon maaf lahir dan batin kalau aku pernah salah kata atau perbuatan ke kalian semua selama ini. 🙏" },
-            { name: "Aku", img: charImg.aku_normal || defaultIcon, text: "Sebagai permohonan maaf, aku ada mini game kecil-kecilan nih. Ada hadiah rahasia buat yang bisa masuk Top 10 loh! 🤫" },
-            { name: "Aku", img: charImg.aku_normal || defaultIcon, text: "Syaratnya gampang: Wajib pakai nama asli, mainnya cuma boleh SEKALI aja (no retake), dan awas ada jebakannya! Udah siap?" }
+            { name: "Aku", img: charImg.aku_normal, text: "Halo semuanya! Selamat datang di web buatanku ini. 😊" },
+            { name: "Aku", img: charImg.aku_maaf, text: "Minal Aidin Wal Faizin ya. Mohon maaf lahir dan batin kalau aku pernah salah kata atau perbuatan ke kalian semua selama ini. 🙏" },
+            { name: "Aku", img: charImg.aku_normal, text: "Sebagai permohonan maaf, aku ada mini game kecil-kecilan nih. Ada hadiah rahasia buat yang bisa masuk Top 10 loh! 🤫" },
+            { name: "Aku", img: charImg.aku_normal, text: "Syaratnya gampang: Wajib pakai nama asli, mainnya cuma boleh SEKALI aja (no retake), dan awas ada jebakannya! Udah siap?" }
         ];
 
         const postDialogues = [
-            { name: "Aku", img: charImg.aku_normal || defaultIcon, text: "Wah, gimana gamenya? Pasti ada yang kejebak sama pertanyaan tentang aku kan hahaha. 😂" },
-            { name: "Aku", img: charImg.aku_normal || defaultIcon, text: "Sesuai janji, buat kalian yang berhasil masuk Top 10, hadiahnya adalah Saldo GoPay 10K! 💸 Yuk, langsung kita cek peringkat kamu di bawah ini!" }
+            { name: "Aku", img: charImg.aku_normal, text: "Wah, gimana gamenya? Pasti ada yang kejebak sama pertanyaan tentang aku kan hahaha. 😂" },
+            { name: "Aku", img: charImg.aku_normal, text: "Sesuai janji, buat kalian yang berhasil masuk Top 10, hadiahnya adalah Saldo GoPay 10K! 💸 Yuk, langsung kita cek peringkat kamu di bawah ini!" }
         ];
 
         let playerName = ""; let score = 0; let currentQuestionIndex = 0; let questionTimer; let timeLeft = 10;
         let preDialogueIndex = 0; let postDialogueIndex = 0; let userAnswersData = [];
 
-        // SOAL KUIS TERBARU (ISLAM & JEBAKAN ARYA)
+        // SOAL KUIS TERBARU
         const questions = [
             { q: "1. Malaikat yang bertugas mencatat amal baik manusia adalah?", options: ["Jibril", "Mikail", "Raqib", "Atid"], answer: 2 },
             { q: "2. Surah pertama yang diturunkan kepada Nabi Muhammad SAW adalah?", options: ["Al-Fatihah", "Al-Baqarah", "Al-'Alaq", "Al-Ikhlas"], answer: 2 },
@@ -396,8 +447,10 @@
             
             document.getElementById(`char-name-${type}`).innerText = data.name;
             let imgEl = document.getElementById(`char-img-${type}`);
+            
+            // Render gambar sesuai aset lokal
             imgEl.src = data.img;
-            imgEl.onerror = function() { this.src = defaultIcon; };
+            
             document.getElementById(`dialogue-text-${type}`).innerText = data.text;
             
             if (index === (type === 'pre' ? preDialogues.length - 1 : postDialogues.length - 1)) {
